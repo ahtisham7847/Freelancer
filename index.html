@@ -28,7 +28,6 @@
   body { background: var(--bg); color: var(--text); min-height: 100vh; }
   .hidden { display: none !important; }
 
-  /* Auth Screen */
   .auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #eef2ff 0%, #f4f6fb 55%, #ecfdf5 100%); }
   .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px; width: 100%; max-width: 420px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08); }
   .brand { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -0.6px; margin-bottom: 4px; }
@@ -55,7 +54,6 @@
   .btn-outline:hover { background: var(--card-2); }
   .err { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; font-weight: 500; }
 
-  /* Header */
   header {
     background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px;
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -69,7 +67,6 @@
   .unlocked { background: var(--success-soft); border-color: #a7f3d0; }
   .unlocked b { color: var(--success); }
 
-  /* Main Layout */
   .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
   .nav-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
   .nav-btn { padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text-2); cursor: pointer; font-weight: 600; font-size: 13px; transition: .15s; }
@@ -93,7 +90,6 @@
   .badge-lock { background: var(--warn-soft); color: var(--warn); }
   .badge-done { background: var(--success-soft); color: var(--success); }
 
-  /* Chat / Task Detail */
   .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
   .chat-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card-2); }
   .chat-body { padding: 18px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
@@ -115,13 +111,11 @@
   .code-area { min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #f8fafc; }
   .timer { font-size: 12px; color: var(--warn); font-weight: 700; margin-top: 2px; }
 
-  /* Withdraw */
   .w-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .w-card { background: var(--card); border: 2px solid var(--border); border-radius: 13px; padding: 18px; cursor: pointer; text-align: center; transition: .15s; box-shadow: var(--shadow); }
   .w-card.active { border-color: var(--accent); background: var(--accent-soft); }
   .w-form { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 22px; max-width: 480px; box-shadow: var(--shadow); }
 
-  /* Loading & Modal */
   .overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
     display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
@@ -136,7 +130,6 @@
 </head>
 <body>
 
-<!-- AUTH SCREEN -->
 <div id="authScreen" class="auth-wrap">
   <div class="auth-box">
     <div class="brand">Freelancer</div>
@@ -166,7 +159,6 @@
   </div>
 </div>
 
-<!-- MAIN APP -->
 <div id="appScreen" class="hidden">
   <header>
     <div>
@@ -193,7 +185,6 @@
       <button class="nav-btn" id="navWithdraw" onclick="showView('withdraw')">Withdraw Funds</button>
     </div>
 
-    <!-- TASKS VIEW -->
     <div id="viewTasks">
       <div class="search-row">
         <input type="text" id="searchInput" placeholder="Search by country, client name, or project topic..." oninput="renderTasks()">
@@ -201,12 +192,10 @@
       <div class="grid" id="taskGrid"></div>
     </div>
 
-    <!-- ACTIVE ORDERS VIEW -->
     <div id="viewActive" class="hidden">
       <div class="grid" id="activeGrid"></div>
     </div>
 
-    <!-- CHAT / ORDER DETAIL VIEW -->
     <div id="viewChat" class="hidden">
       <button class="btn btn-outline" style="width:auto;margin:0 0 12px;padding:8px 14px;" onclick="showView('tasks')">← Back to Tasks</button>
       <div class="chat-box">
@@ -225,7 +214,6 @@
       </div>
     </div>
 
-    <!-- WITHDRAW VIEW -->
     <div id="viewWithdraw" class="hidden">
       <h2 style="font-size:19px;margin-bottom:14px;">Withdraw Funds</h2>
       <div class="w-options">
@@ -248,7 +236,6 @@
   </div>
 </div>
 
-<!-- LOADING / POPUP OVERLAY -->
 <div class="overlay hidden" id="overlay">
   <div class="modal" id="modalBox"></div>
 </div>
@@ -289,7 +276,6 @@ let allTasks = [];
 let activeTaskId = null;
 let selectedWithdrawMethod = null;
 
-// Populate country codes (Pakistan +92 auto-selected)
 const ccSelect = document.getElementById('countryCode');
 COUNTRIES.forEach(([iso, code]) => {
   const opt = document.createElement('option');
@@ -629,10 +615,11 @@ function showModal(title, msg, isErr = false) {
   ov.classList.remove('hidden');
 }
 
-// Strict check: must be genuine HTML code (not a plain paragraph or prose)
 function validateHtmlCode(raw) {
   const text = raw.trim();
-  if (text.length < 100) return { ok: false, reason: 'Code rejected: Code is too short to be a valid HTML implementation.' };
+  if (text.length < 100) {
+    return { ok: false, reason: 'Code rejected: Code is too short to be a valid HTML implementation.' };
+  }
 
   const htmlTags = '(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|thead|tbody|tr|td|th|nav|article|aside|h[1-6]|p|a|span|ul|li|label|textarea|select|iframe|canvas)';
   const openTags = text.match(new RegExp(`<\\s*${htmlTags}\\b[^>]*>`, 'gi')) || [];
@@ -642,7 +629,6 @@ function validateHtmlCode(raw) {
     return { ok: false, reason: 'Code rejected: Valid HTML tags are required. Plain paragraphs or text are not allowed.' };
   }
 
-  // Reject plain paragraph prose wrapped inside a single <p> tag without real HTML structure
   const stripped = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const hasCodeSignals = /<(!doctype\s+html|html|head|body|script|style|form|input|button|table|nav|section)\b|(=>|function\s*\(|document\.|console\.|class=|id=|style=)/i.test(text);
   const looksLikeSentenceParagraph = /[.!?]\s+[A-Z][a-z]+\s+(is|are|was|were|will|would|should|can|could|this|that|the|we|you)\b/.test(stripped) && openTags.length < 3;
@@ -654,13 +640,17 @@ function validateHtmlCode(raw) {
   return { ok: true };
 }
 
+function getMissingWords(lower, requiredWords) {
+  return requiredWords.filter(w => lower.indexOf(w) === -1);
+}
+
 function submitCode(stage) {
   const inputEl = document.getElementById('codeInput');
   const code = inputEl ? inputEl.value.trim() : '';
   if (!code) { showModal('Empty Code', 'Please paste your HTML code before submitting.', true); return; }
 
   const lower = code.toLowerCase();
-  const waitMs = 7000 + Math.floor(Math.random() * 3000); // 7 to 10 seconds
+  const waitMs = 7000 + Math.floor(Math.random() * 3000);
 
   const t = allTasks.find(x => x.id === activeTaskId);
   const ord = currentUser.orders[activeTaskId];
@@ -669,8 +659,8 @@ function submitCode(stage) {
     const codeCheck = validateHtmlCode(code);
 
     if (stage === 'test') {
-      const hasTestWords = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
-      if (codeCheck.ok && hasTestWords) {
+      const missing = getMissingWords(lower, ['testing', 'tset', 'gni']);
+      if (codeCheck.ok && missing.length === 0) {
         currentUser.locked += t.usd;
         ord.status = 'awaiting_dev';
         ord.deadline = Date.now() + 60 * 60 * 1000;
@@ -689,15 +679,15 @@ function submitCode(stage) {
       } else {
         const reason = !codeCheck.ok
           ? codeCheck.reason
-          : 'Code rejected: Required testing verification markers are missing, AI involvement detected, or code contains errors.';
+          : `Code rejected: Missing required code markers (${missing.join(', ')}), AI involvement detected, or code contains errors.`;
         ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
         showModal('Code Rejected', reason, true);
       }
     } else {
-      const hasDevWords = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
-      if (codeCheck.ok && hasDevWords) {
+      const missing = getMissingWords(lower, ['developer', 'tset', 'gni']);
+      if (codeCheck.ok && missing.length === 0) {
         currentUser.locked = Math.max(0, currentUser.locked - t.usd);
         currentUser.unlocked += t.usd;
         ord.status = 'completed';
@@ -712,7 +702,7 @@ function submitCode(stage) {
       } else {
         const reason = !codeCheck.ok
           ? codeCheck.reason
-          : 'Code rejected: Required developer verification markers are missing, AI involvement detected, or code contains errors.';
+          : `Code rejected: Missing required code markers (${missing.join(', ')}), AI involvement detected, or code contains errors.`;
         ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
@@ -722,7 +712,6 @@ function submitCode(stage) {
   });
 }
 
-// Withdraw System
 function selectWithdraw(method) {
   selectedWithdrawMethod = method;
   ['wOptPaypal', 'wOptMobile', 'wOptBank'].forEach(id => document.getElementById(id).classList.remove('active'));
