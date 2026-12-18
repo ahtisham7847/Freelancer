@@ -490,27 +490,34 @@ function copyTopicText(btn) {
   const t = allTasks.find(x => x.id === activeTaskId);
   if (!t) return;
   const fullTopic = `Project Topic (A to Z): ${t.title}\nRequirements: ${t.desc}\nFormat: Complete responsive HTML/CSS/JS code.`;
-  navigator.clipboard.writeText(fullTopic).then(() => {
+
+  const markCopied = () => {
     btn.classList.add('copied');
-    btn.innerHTML = '✓ Copied!';
+    btn.textContent = '✓ Copied!';
     setTimeout(() => {
       btn.classList.remove('copied');
-      btn.innerHTML = '📋 Copy Topic';
+      btn.textContent = '📋 Copy Topic';
     }, 2000);
-  }).catch(() => {
-    const ta = document.createElement('textarea');
-    ta.value = fullTopic;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    btn.classList.add('copied');
-    btn.innerHTML = '✓ Copied!';
-    setTimeout(() => {
-      btn.classList.remove('copied');
-      btn.innerHTML = '📋 Copy Topic';
-    }, 2000);
-  });
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(fullTopic).then(markCopied).catch(() => fallbackCopy(fullTopic, markCopied));
+  } else {
+    fallbackCopy(fullTopic, markCopied);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
+  done();
 }
 
 function openTask(id) {
@@ -535,7 +542,7 @@ function openTask(id) {
             <div class="topic-card">
               <b>Project Topic (A to Z):</b> ${t.title}<br>
               <div style="margin-top:4px;color:var(--text-2);">${t.desc}</div>
-              <button class="copy-btn" onclick="copyTopicText(this)">📋 Copy Topic</button>
+              <button type="button" class="copy-btn" onclick="copyTopicText(this)">📋 Copy Topic</button>
             </div>
             Please send me the <b>testing version code</b> first. If it works properly, I will pay you the full amount.
           `
@@ -569,18 +576,18 @@ function renderChat() {
   if (ord.status === 'completed') timerEl.textContent = '✅ Unlocked & Paid';
 
   if (ord.status === 'intro') {
-    foot.innerHTML = `<button class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>`;
+    foot.innerHTML = `<button type="button" class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>`;
   } else if (ord.status === 'awaiting_test') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Testing Version Code (Valid HTML/CSS/JS)</label>
+      <label style="margin-top:0;">Paste Testing Version Code (HTML code + testing, tset, gni)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
-      <button class="btn" onclick="submitCode('test')">Submit Testing Code</button>
+      <button type="button" class="btn" onclick="submitCode('test')">Submit Testing Code</button>
     `;
   } else if (ord.status === 'awaiting_dev') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Final Developer Code (To Unlock $${t.usd}.00)</label>
+      <label style="margin-top:0;">Paste Final Developer Code (HTML code + developer, tset, gni)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
-      <button class="btn btn-success" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
+      <button type="button" class="btn btn-success" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
     `;
   } else {
     foot.innerHTML = `<div style="color:var(--success);font-weight:700;text-align:center;">Order Completed! $${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked in your account.</div>`;
@@ -617,35 +624,53 @@ function showModal(title, msg, isErr = false) {
   box.innerHTML = `
     <h3 style="color:${isErr ? 'var(--danger)' : 'var(--success)'};margin-bottom:8px;">${title}</h3>
     <p style="font-size:13.5px;color:var(--text-2);line-height:1.5;">${msg}</p>
-    <button class="btn" onclick="document.getElementById('overlay').classList.add('hidden')">OK</button>
+    <button type="button" class="btn" onclick="document.getElementById('overlay').classList.add('hidden')">OK</button>
   `;
   ov.classList.remove('hidden');
 }
 
-// Strict check: ensures submission is actually HTML/CSS/JS code, not a plain paragraph
-function isActualCode(raw) {
-  if (raw.length < 120) return false;
-  const openTagMatches = raw.match(/<\s*(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|nav|h[1-6]|p|a|span)\b[^>]*>/gi) || [];
-  const closeTagMatches = raw.match(/<\/\s*(html|head|body|div|section|main|header|footer|form|button|script|style|table|nav|h[1-6]|p|a|span)\s*>/gi) || [];
-  const hasDocOrSyntax = /<!doctype\s+html|<html|<style|<script|function\s*\(|const\s+|let\s+|class\s*=|\{\s*[a-z-]+\s*:/i.test(raw);
-  return openTagMatches.length >= 2 && closeTagMatches.length >= 2 && hasDocOrSyntax;
+// Strict check: must be genuine HTML code (not a plain paragraph or prose)
+function validateHtmlCode(raw) {
+  const text = raw.trim();
+  if (text.length < 100) return { ok: false, reason: 'Code rejected: Code is too short to be a valid HTML implementation.' };
+
+  const htmlTags = '(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|thead|tbody|tr|td|th|nav|article|aside|h[1-6]|p|a|span|ul|li|label|textarea|select|iframe|canvas)';
+  const openTags = text.match(new RegExp(`<\\s*${htmlTags}\\b[^>]*>`, 'gi')) || [];
+  const closeTags = text.match(new RegExp(`<\\/\\s*${htmlTags}\\s*>`, 'gi')) || [];
+
+  if (openTags.length < 2 || closeTags.length < 1) {
+    return { ok: false, reason: 'Code rejected: Valid HTML tags are required. Plain paragraphs or text are not allowed.' };
+  }
+
+  // Reject plain paragraph prose wrapped inside a single <p> tag without real HTML structure
+  const stripped = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasCodeSignals = /<(!doctype\s+html|html|head|body|script|style|form|input|button|table|nav|section)\b|(=>|function\s*\(|document\.|console\.|class=|id=|style=)/i.test(text);
+  const looksLikeSentenceParagraph = /[.!?]\s+[A-Z][a-z]+\s+(is|are|was|were|will|would|should|can|could|this|that|the|we|you)\b/.test(stripped) && openTags.length < 3;
+
+  if (!hasCodeSignals || looksLikeSentenceParagraph) {
+    return { ok: false, reason: 'Code rejected: Paragraph/text detected instead of real HTML code. Please submit valid HTML code.' };
+  }
+
+  return { ok: true };
 }
 
 function submitCode(stage) {
-  const code = document.getElementById('codeInput').value.trim();
-  if (!code) { showModal('Empty Code', 'Please paste your HTML/JS code before submitting.', true); return; }
+  const inputEl = document.getElementById('codeInput');
+  const code = inputEl ? inputEl.value.trim() : '';
+  if (!code) { showModal('Empty Code', 'Please paste your HTML code before submitting.', true); return; }
+
   const lower = code.toLowerCase();
-  const waitMs = 7000 + Math.floor(Math.random() * 3000);
+  const waitMs = 7000 + Math.floor(Math.random() * 3000); // 7 to 10 seconds
 
   const t = allTasks.find(x => x.id === activeTaskId);
   const ord = currentUser.orders[activeTaskId];
 
-  showLoading('Validating HTML/JS structure, security compliance, and AI patterns...', waitMs, () => {
-    const validStructure = isActualCode(code);
+  showLoading('Validating HTML structure, security compliance, and AI patterns...', waitMs, () => {
+    const codeCheck = validateHtmlCode(code);
 
     if (stage === 'test') {
-      const hasKeywords = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
-      if (validStructure && hasKeywords) {
+      const hasTestWords = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
+      if (codeCheck.ok && hasTestWords) {
         currentUser.locked += t.usd;
         ord.status = 'awaiting_dev';
         ord.deadline = Date.now() + 60 * 60 * 1000;
@@ -662,17 +687,17 @@ function submitCode(stage) {
         renderChat();
         showModal('Testing Code Accepted!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) is now added to your Locked Balance. Submit the developer code within 1 hour to unlock it.`);
       } else {
-        const reason = !validStructure
-          ? 'Code rejected: Invalid code format detected. Plain text or incomplete snippets are not allowed.'
-          : 'Code rejected: AI involvement detected or code contains errors. Please rewrite cleanly and resubmit.';
+        const reason = !codeCheck.ok
+          ? codeCheck.reason
+          : 'Code rejected: Required testing verification markers are missing, AI involvement detected, or code contains errors.';
         ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
         showModal('Code Rejected', reason, true);
       }
     } else {
-      const hasKeywords = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
-      if (validStructure && hasKeywords) {
+      const hasDevWords = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
+      if (codeCheck.ok && hasDevWords) {
         currentUser.locked = Math.max(0, currentUser.locked - t.usd);
         currentUser.unlocked += t.usd;
         ord.status = 'completed';
@@ -685,9 +710,9 @@ function submitCode(stage) {
         renderChat();
         showModal('Payment Unlocked!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked and added to your Available Balance.`);
       } else {
-        const reason = !validStructure
-          ? 'Code rejected: Invalid code format detected. Plain text or incomplete snippets are not allowed.'
-          : 'Code rejected: AI involvement detected or code contains errors. Please fix and resubmit within the deadline.';
+        const reason = !codeCheck.ok
+          ? codeCheck.reason
+          : 'Code rejected: Required developer verification markers are missing, AI involvement detected, or code contains errors.';
         ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
@@ -726,7 +751,7 @@ function selectWithdraw(method) {
       <input type="text" id="wAccName" placeholder="Full Name">
       <label>Amount (USD)</label>
       <input type="number" id="wAmount" placeholder="e.g. 25">
-      <button class="btn" onclick="processWithdraw()">Withdraw Now</button>
+      <button type="button" class="btn" onclick="processWithdraw()">Withdraw Now</button>
     `;
   } else {
     document.getElementById('wOptBank').classList.add('active');
@@ -743,7 +768,7 @@ function selectWithdraw(method) {
       <input type="text" id="wAccName" placeholder="Full Name">
       <label>Amount (USD)</label>
       <input type="number" id="wAmount" placeholder="e.g. 25">
-      <button class="btn" onclick="processWithdraw()">Withdraw Now</button>
+      <button type="button" class="btn" onclick="processWithdraw()">Withdraw Now</button>
     `;
   }
 }
