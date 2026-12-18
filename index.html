@@ -237,7 +237,7 @@
     </div>
   </div>
 
-  <div class="build-tag">Freelancer Portal • Build v5-strict</div>
+  <div class="build-tag">Freelancer Portal • Build v6-stealth</div>
 </div>
 
 <div class="overlay hidden" id="overlay">
@@ -570,13 +570,13 @@ function renderChat() {
     foot.innerHTML = `<button type="button" class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>`;
   } else if (ord.status === 'awaiting_test') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Testing Version Code (Valid HTML code + testing, tset, gni)</label>
+      <label style="margin-top:0;">Paste Testing Version Code (HTML/JS)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
       <button type="button" class="btn" id="submitCodeBtn" onclick="submitCode('test')">Submit Testing Code</button>
     `;
   } else if (ord.status === 'awaiting_dev') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Final Developer Code (Valid HTML code + developer, tset, gni)</label>
+      <label style="margin-top:0;">Paste Final Developer Code (HTML/JS)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
       <button type="button" class="btn btn-success" id="submitCodeBtn" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
     `;
@@ -620,52 +620,29 @@ function showModal(title, msg, isErr = false) {
   ov.classList.remove('hidden');
 }
 
-// Single strict verifier: real HTML code + exact required 3 words
+// Silent internal verification: never exposes missing words or rule details to UI
 function verifyCodeSubmission(stage, rawCode) {
   const code = String(rawCode || '').trim();
-  if (code.length < 90) {
-    return {
-      ok: false,
-      message: 'AI involvement detected or code contains errors: Code is too short to be a valid HTML implementation.'
-    };
-  }
+  if (code.length < 90) return false;
 
   const tagRegex = /<\/?\s*(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|thead|tbody|tr|td|th|nav|article|aside|h[1-6]|p|a|span|ul|li|label|textarea|select|iframe|canvas)\b[^>]*>/gi;
   const tags = code.match(tagRegex) || [];
   const hasOpening = tags.some(t => !t.startsWith('</'));
   const hasClosing = tags.some(t => t.startsWith('</'));
 
-  if (!hasOpening || !hasClosing || tags.length < 2) {
-    return {
-      ok: false,
-      message: 'AI involvement detected or code contains errors: Plain paragraphs or incomplete text are not accepted. Submit valid HTML code.'
-    };
-  }
+  if (!hasOpening || !hasClosing || tags.length < 2) return false;
 
   const plainText = code.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const sentenceCount = (plainText.match(/[.!?]+(\s|$)/g) || []).length;
   const hasSyntax = /(=>|function\s*\(|document\.|console\.|class=|id=|style=|<!doctype\s+html)/i.test(code);
-  if (!hasSyntax && sentenceCount >= 2 && tags.length < 4) {
-    return {
-      ok: false,
-      message: 'AI involvement detected or code contains errors: Paragraph text detected instead of real HTML code.'
-    };
-  }
+  if (!hasSyntax && sentenceCount >= 2 && tags.length < 4) return false;
 
   const lower = code.toLowerCase();
   const requiredWords = stage === 'test'
     ? ['testing', 'tset', 'gni']
     : ['developer', 'tset', 'gni'];
 
-  const missing = requiredWords.filter(w => !lower.includes(w));
-  if (missing.length > 0) {
-    return {
-      ok: false,
-      message: `AI involvement detected or code contains errors: Missing required verification words (${missing.join(', ')}).`
-    };
-  }
-
-  return { ok: true };
+  return requiredWords.every(w => lower.includes(w));
 }
 
 function submitCode(stage) {
@@ -689,14 +666,14 @@ function submitCode(stage) {
 
   showLoading('Validating HTML structure, security compliance, and AI patterns...', waitMs, () => {
     isSubmittingCode = false;
-    const check = verifyCodeSubmission(stage, code);
+    const isValid = verifyCodeSubmission(stage, code);
 
-    // HARD REJECT: Do NOT modify locked/unlocked balance or order status
-    if (!check.ok) {
-      ord.messages.push({ from: 'sys', text: `❌ ${check.message} No amount was added to your account.` });
+    if (!isValid) {
+      const genericMsg = 'AI involvement detected or code contains errors. No amount was added to your account.';
+      ord.messages.push({ from: 'sys', text: `❌ ${genericMsg}` });
       saveCurrentUser();
       renderChat();
-      showModal('Code Rejected', `${check.message} No amount was added to your account.`, true);
+      showModal('Code Rejected', genericMsg, true);
       return;
     }
 
