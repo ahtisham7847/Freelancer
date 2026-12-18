@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelancer — Global Dev Marketplace</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #0b1220;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --blue: #3b82f6;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  /* Auth Screen */
+  .auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  .brand { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; background: var(--card-2); padding: 4px; border-radius: 10px; }
+  .tab { flex: 1; padding: 9px; text-align: center; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tab.active { background: var(--accent); color: #06281e; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 12px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 14px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .phone-row { display: flex; gap: 8px; }
+  .phone-row select { width: 145px; flex-shrink: 0; }
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-top: 16px; transition: .15s; background: var(--accent); color: #06281e;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover { background: #2563eb; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .err { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; }
+
+  /* Header */
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .bal-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .bal-pill { background: var(--card-2); border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px; font-size: 12px; }
+  .bal-pill b { display: block; font-size: 14px; margin-top: 2px; }
+  .locked b { color: var(--warn); }
+  .unlocked b { color: var(--accent); }
+
+  /* Main Layout */
+  .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  .nav-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .nav-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; }
+  .nav-btn.active { background: var(--accent); color: #06281e; border-color: var(--accent); }
+
+  .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .task-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    cursor: pointer; transition: .15s; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .task-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .client-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .country { font-size: 11px; background: var(--card-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 20px; color: var(--muted); }
+  .price { font-size: 16px; font-weight: 800; color: var(--accent); margin: 8px 0 4px; }
+  .pkr { font-size: 12px; color: var(--muted); }
+  .desc { font-size: 13px; color: #cbd5e1; margin-top: 6px; line-height: 1.4; }
+  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; margin-top: 10px; font-weight: 600; }
+  .badge-open { background: rgba(59,130,246,.15); color: #60a5fa; }
+  .badge-lock { background: rgba(245,158,11,.15); color: var(--warn); }
+  .badge-done { background: rgba(16,185,129,.15); color: var(--accent); }
+
+  /* Chat / Task Detail */
+  .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .chat-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card-2); }
+  .chat-body { padding: 18px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 82%; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
+  .msg-bot { background: #263349; align-self: flex-start; border-bottom-left-radius: 3px; }
+  .msg-me { background: var(--accent); color: #06281e; align-self: flex-end; border-bottom-right-radius: 3px; font-weight: 500; }
+  .msg-sys { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); color: #fcd34d; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; }
+  .chat-foot { padding: 16px; border-top: 1px solid var(--border); background: var(--card-2); }
+  .code-area { min-height: 110px; font-family: monospace; font-size: 13px; }
+  .timer { font-size: 12px; color: var(--warn); font-weight: 700; }
+
+  /* Withdraw */
+  .w-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .w-card { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 18px; cursor: pointer; text-align: center; }
+  .w-card.active { border-color: var(--accent); background: rgba(16,185,129,.08); }
+  .w-form { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 480px; }
+
+  /* Loading & Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2,6,23,.82); display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 26px; max-width: 420px; width: 100%; text-align: center; }
+  .spinner {
+    width: 44px; height: 44px; border: 4px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-box">
+    <div class="brand">Freelancer</div>
+    <div class="sub">Global HTML &amp; Security Web Development Portal</div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
+      <div class="tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+
+    <div id="signupNameWrap" class="hidden">
+      <label>Full Name</label>
+      <input type="text" id="authName" placeholder="e.g. Ali Hassan">
+    </div>
+
+    <label>Phone Number (Pakistan +92)</label>
+    <div class="phone-row">
+      <select id="countryCode"></select>
+      <input type="tel" id="authPhone" placeholder="03XXXXXXXXX or 3XXXXXXXXX">
+    </div>
+
+    <label>Password</label>
+    <input type="password" id="authPass" placeholder="Enter password">
+
+    <div class="err" id="authErr"></div>
+    <button class="btn" id="authBtn" onclick="handleAuth()">Login</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div>
+      <span class="brand" style="font-size:21px;">Freelancer</span>
+      <div style="font-size:12px;color:var(--muted);" id="userWelcome"></div>
+    </div>
+    <div class="bal-strip">
+      <div class="bal-pill locked">
+        Locked Balance
+        <b id="lockedBal">$0.00 (Rs 0)</b>
+      </div>
+      <div class="bal-pill unlocked">
+        Available (Unlocked)
+        <b id="unlockedBal">$0.00 (Rs 0)</b>
+      </div>
+      <button class="btn btn-outline" style="width:auto;margin:0;padding:8px 12px;" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="nav-bar">
+      <button class="nav-btn active" id="navTasks" onclick="showView('tasks')">Available Tasks (520+)</button>
+      <button class="nav-btn" id="navActive" onclick="showView('active')">My Active Orders</button>
+      <button class="nav-btn" id="navWithdraw" onclick="showView('withdraw')">Withdraw Funds</button>
+    </div>
+
+    <!-- TASKS VIEW -->
+    <div id="viewTasks">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search by country, client name, or project topic..." oninput="renderTasks()">
+      </div>
+      <div class="grid" id="taskGrid"></div>
+    </div>
+
+    <!-- ACTIVE ORDERS VIEW -->
+    <div id="viewActive" class="hidden">
+      <div class="grid" id="activeGrid"></div>
+    </div>
+
+    <!-- CHAT / ORDER DETAIL VIEW -->
+    <div id="viewChat" class="hidden">
+      <button class="btn btn-outline" style="width:auto;margin:0 0 12px;padding:8px 14px;" onclick="showView('tasks')">← Back to Tasks</button>
+      <div class="chat-box">
+        <div class="chat-head">
+          <div>
+            <h3 id="chatTitle" style="font-size:16px;"></h3>
+            <div style="font-size:12px;color:var(--muted);" id="chatMeta"></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="chatPrice" style="font-weight:800;color:var(--accent);"></div>
+            <div id="chatTimer" class="timer"></div>
+          </div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-foot" id="chatFoot"></div>
+      </div>
+    </div>
+
+    <!-- WITHDRAW VIEW -->
+    <div id="viewWithdraw" class="hidden">
+      <h2 style="font-size:19px;margin-bottom:14px;">Withdraw Funds</h2>
+      <div class="w-options">
+        <div class="w-card" id="wOptPaypal" onclick="selectWithdraw('paypal')">
+          <h3 style="font-size:16px;">PayPal</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">International Transfer</p>
+        </div>
+        <div class="w-card" id="wOptMobile" onclick="selectWithdraw('mobile')">
+          <h3 style="font-size:16px;">Easypaisa / JazzCash</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Instant Mobile Wallet</p>
+        </div>
+        <div class="w-card" id="wOptBank" onclick="selectWithdraw('bank')">
+          <h3 style="font-size:16px;">Bank Account</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Zindagi JS / Meezan Bank</p>
+        </div>
+      </div>
+
+      <div class="w-form hidden" id="wFormBox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING / POPUP OVERLAY -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+const PKR_RATE = 278;
+const COUNTRIES = [
+  ["PK", "+92", "Pakistan"], ["US", "+1", "United States"], ["GB", "+44", "United Kingdom"],
+  ["CA", "+1", "Canada"], ["AU", "+61", "Australia"], ["DE", "+49", "Germany"],
+  ["FR", "+33", "France"], ["AE", "+971", "UAE"], ["SA", "+966", "Saudi Arabia"],
+  ["IT", "+39", "Italy"], ["ES", "+34", "Spain"], ["NL", "+31", "Netherlands"],
+  ["SE", "+46", "Sweden"], ["NO", "+47", "Norway"], ["SG", "+65", "Singapore"],
+  ["MY", "+60", "Malaysia"], ["TR", "+90", "Turkey"], ["IN", "+91", "India"]
+];
+
+const CLIENT_NAMES = [
+  "James Miller", "Sophia Anderson", "Liam Carter", "Emma Bennett", "Noah Brooks",
+  "Olivia Hughes", "Lucas Martin", "Ava Thompson", "Mason Wright", "Mia Jenkins",
+  "Ethan Foster", "Charlotte Price", "Logan Russell", "Amelia Hayes", "Daniel Weber",
+  "Elena Fischer", "Mateo Silva", "Chloe Dubois", "Henrik Lind", "Zoe Novak"
+];
+const CLIENT_COUNTRIES = [
+  "United States", "United Kingdom", "Canada", "Australia", "Germany",
+  "Netherlands", "Sweden", "Norway", "Switzerland", "Singapore", "France", "Ireland"
+];
+const PROJECT_TOPICS = [
+  { title: "Secure Login & Dashboard HTML", desc: "Build a responsive HTML/CSS/JS login portal with client-side security validation, session lock, and clean dark dashboard UI." },
+  { title: "E-Commerce Checkout Security Page", desc: "Create a modern HTML5 product checkout page with input sanitization, card format validation, and mobile responsiveness." },
+  { title: "Encrypted Notes Web App UI", desc: "Design a single-file HTML/JS workspace with PIN lock screen, local data protection, and clean search functionality." },
+  { title: "Banking Style Portfolio Interface", desc: "Develop a high-trust financial landing page in pure HTML/CSS/JS with anti-phishing visual cues and fast load speed." },
+  { title: "Admin Security Audit Portal", desc: "Build a clean HTML admin table with role badges, filter search, modal popups, and responsive sidebar navigation." },
+  { title: "SaaS Pricing & Auth Landing Page", desc: "Create a sleek HTML landing page with secure signup modal, password strength meter, and pricing comparison cards." }
+];
+
+let authMode = 'login';
+let currentUser = null;
+let allTasks = [];
+let activeTaskId = null;
+let selectedWithdrawMethod = null;
+
+// Populate country codes (Pakistan +92 auto-selected)
+const ccSelect = document.getElementById('countryCode');
+COUNTRIES.forEach(([iso, code, name]) => {
+  const opt = document.createElement('option');
+  opt.value = code;
+  opt.textContent = `${iso} (${code})`;
+  if (iso === 'PK') opt.selected = true;
+  ccSelect.appendChild(opt);
+});
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+  document.getElementById('signupNameWrap').classList.toggle('hidden', mode === 'login');
+  document.getElementById('authBtn').textContent = mode === 'login' ? 'Login' : 'Create Account';
+  document.getElementById('authErr').textContent = '';
+}
+
+function normalizePkPhone(raw) {
+  const digits = raw.replace(/\D/g, '');
+  // Must be 03 + 9 digits (11 total) OR 3 + 9 digits (10 total)
+  if (/^03\d{9}$/.test(digits)) return digits;
+  if (/^3\d{9}$/.test(digits)) return '0' + digits;
+  return null;
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem('fl_users') || '{}');
+}
+function saveUsers(u) {
+  localStorage.setItem('fl_users', JSON.stringify(u));
+}
+
+function handleAuth() {
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  const code = document.getElementById('countryCode').value;
+  if (code !== '+92') {
+    err.textContent = 'Only Pakistani numbers (+92) are supported for account access.';
+    return;
+  }
+  const phone = normalizePkPhone(document.getElementById('authPhone').value);
+  if (!phone) {
+    err.textContent = 'Invalid Pakistani number. Enter 03XXXXXXXXX or 3XXXXXXXXX (9 digits after 3).';
+    return;
+  }
+  const pass = document.getElementById('authPass').value.trim();
+  if (pass.length < 4) {
+    err.textContent = 'Password must be at least 4 characters.';
+    return;
+  }
+
+  const users = getUsers();
+  if (authMode === 'signup') {
+    const name = document.getElementById('authName').value.trim();
+    if (!name) { err.textContent = 'Please enter your full name.'; return; }
+    if (users[phone]) { err.textContent = 'This phone number is already registered. Please login.'; return; }
+    users[phone] = {
+      phone, name, pass,
+      locked: 0,
+      unlocked: 0,
+      seed: Math.floor(Math.random() * 100000),
+      orders: {}
+    };
+    saveUsers(users);
+    currentUser = users[phone];
+  } else {
+    if (!users[phone] || users[phone].pass !== pass) {
+      err.textContent = 'Incorrect phone number or password.';
+      return;
+    }
+    currentUser = users[phone];
+  }
+
+  localStorage.setItem('fl_session', phone);
+  startApp();
+}
+
+function logout() {
+  localStorage.removeItem('fl_session');
+  currentUser = null;
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+// Deterministic seeded generator so each Pakistani account gets different tasks/amounts/countries
+function seededRandom(seed) {
+  let x = Math.sin(seed++) * 10000;
+  return x - Math.floor(x);
+}
+
+function generateTasks(userSeed) {
+  const list = [];
+  for (let i = 1; i <= 520; i++) {
+    const s = userSeed + i * 17;
+    const name = CLIENT_NAMES[Math.floor(seededRandom(s) * CLIENT_NAMES.length)];
+    const country = CLIENT_COUNTRIES[Math.floor(seededRandom(s + 1) * CLIENT_COUNTRIES.length)];
+    const topic = PROJECT_TOPICS[Math.floor(seededRandom(s + 2) * PROJECT_TOPICS.length)];
+    const usd = 25 + Math.floor(seededRandom(s + 3) * 11); // $25 to $35
+    list.push({
+      id: 'T' + i,
+      client: name,
+      country,
+      title: topic.title,
+      desc: topic.desc,
+      usd,
+      pkr: usd * PKR_RATE
+    });
+  }
+  return list;
+}
+
+function startApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.name} (+92 ${currentUser.phone.slice(1)})`;
+  allTasks = generateTasks(currentUser.seed);
+  updateBalances();
+  showView('tasks');
+}
+
+function updateBalances() {
+  const l = currentUser.locked || 0;
+  const u = currentUser.unlocked || 0;
+  document.getElementById('lockedBal').textContent = `$${l.toFixed(2)} (Rs ${(l * PKR_RATE).toLocaleString()})`;
+  document.getElementById('unlockedBal').textContent = `$${u.toFixed(2)} (Rs ${(u * PKR_RATE).toLocaleString()})`;
+}
+
+function saveCurrentUser() {
+  const users = getUsers();
+  users[currentUser.phone] = currentUser;
+  saveUsers(users);
+  updateBalances();
+}
+
+function showView(view) {
+  ['viewTasks', 'viewActive', 'viewChat', 'viewWithdraw'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['navTasks', 'navActive', 'navWithdraw'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+  if (view === 'tasks') {
+    document.getElementById('viewTasks').classList.remove('hidden');
+    document.getElementById('navTasks').classList.add('active');
+    renderTasks();
+  } else if (view === 'active') {
+    document.getElementById('viewActive').classList.remove('hidden');
+    document.getElementById('navActive').classList.add('active');
+    renderActiveOrders();
+  } else if (view === 'withdraw') {
+    document.getElementById('viewWithdraw').classList.remove('hidden');
+    document.getElementById('navWithdraw').classList.add('active');
+  } else if (view === 'chat') {
+    document.getElementById('viewChat').classList.remove('hidden');
+  }
+}
+
+function renderTasks() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('taskGrid');
+  const filtered = allTasks.filter(t =>
+    t.client.toLowerCase().includes(q) ||
+    t.country.toLowerCase().includes(q) ||
+    t.title.toLowerCase().includes(q)
+  ).slice(0, 60);
+
+  grid.innerHTML = filtered.map(t => {
+    const ord = currentUser.orders[t.id];
+    let badge = '<span class="badge badge-open">Open • Click to Chat</span>';
+    if (ord?.status === 'awaiting_test') badge = '<span class="badge badge-lock">Awaiting Testing Code (5h)</span>';
+    if (ord?.status === 'awaiting_dev') badge = '<span class="badge badge-lock">Locked • Send Dev Code (1h)</span>';
+    if (ord?.status === 'completed') badge = '<span class="badge badge-done">Completed &amp; Unlocked</span>';
+
+    return `
+      <div class="task-card" onclick="openTask('${t.id}')">
+        <div>
+          <div class="client-head">
+            <strong style="font-size:14px;">${t.client}</strong>
+            <span class="country">${t.country}</span>
+          </div>
+          <div style="font-weight:700;font-size:15px;">${t.title}</div>
+          <div class="desc">${t.desc}</div>
+        </div>
+        <div>
+          <div class="price">$${t.usd}.00 <span class="pkr">(Rs ${t.pkr.toLocaleString()})</span></div>
+          ${badge}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderActiveOrders() {
+  const grid = document.getElementById('activeGrid');
+  const keys = Object.keys(currentUser.orders);
+  if (keys.length === 0) {
+    grid.innerHTML = '<div style="color:var(--muted);padding:20px;">No active orders yet. Open a task and click "Order Done / Accept" to start.</div>';
+    return;
+  }
+  grid.innerHTML = keys.map(id => {
+    const t = allTasks.find(x => x.id === id);
+    const ord = currentUser.orders[id];
+    if (!t) return '';
+    let label = ord.status === 'completed' ? 'Unlocked & Paid' : (ord.status === 'awaiting_dev' ? 'Amount Locked (Need Dev Code)' : 'Need Testing Code');
+    return `
+      <div class="task-card" onclick="openTask('${t.id}')">
+        <div class="client-head">
+          <strong>${t.client}</strong>
+          <span class="country">${t.country}</span>
+        </div>
+        <div style="font-weight:700;">${t.title}</div>
+        <div class="price">$${t.usd}.00 <span class="pkr">(Rs ${t.pkr.toLocaleString()})</span></div>
+        <span class="badge ${ord.status === 'completed' ? 'badge-done' : 'badge-lock'}">${label}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function openTask(id) {
+  activeTaskId = id;
+  const t = allTasks.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('chatTitle').textContent = `${t.client} — ${t.title}`;
+  document.getElementById('chatMeta').textContent = `${t.country} • Verified Bot Client • Task ID: ${t.id}`;
+  document.getElementById('chatPrice').textContent = `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})`;
+
+  if (!currentUser.orders[id]) {
+    currentUser.orders[id] = {
+      status: 'intro',
+      messages: [
+        {
+          from: 'bot',
+          text: `Hello! I need a professional, security-focused HTML website. Budget: <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b>.`
+        },
+        {
+          from: 'bot',
+          text: `<b>Project Topic (A to Z):</b> ${t.title}<br>${t.desc}<br><br>Please send me the <b>testing version code</b> first. If it works properly, I will pay you the full amount.`
+        }
+      ],
+      deadline: null
+    };
+    saveCurrentUser();
+  }
+
+  renderChat();
+  showView('chat');
+}
+
+function renderChat() {
+  const t = allTasks.find(x => x.id === activeTaskId);
+  const ord = currentUser.orders[activeTaskId];
+  const body = document.getElementById('chatBody');
+  const foot = document.getElementById('chatFoot');
+  const timerEl = document.getElementById('chatTimer');
+
+  body.innerHTML = ord.messages.map(m => {
+    const cls = m.from === 'bot' ? 'msg-bot' : (m.from === 'me' ? 'msg-me' : 'msg-sys');
+    return `<div class="msg ${cls}">${m.text}</div>`;
+  }).join('');
+  body.scrollTop = body.scrollHeight;
+
+  timerEl.textContent = '';
+  if (ord.status === 'awaiting_test') timerEl.textContent = '⏱ 5-hour limit for Testing Code';
+  if (ord.status === 'awaiting_dev') timerEl.textContent = '⏱ 1-hour limit for Developer Code (Amount Locked)';
+  if (ord.status === 'completed') timerEl.textContent = '✅ Unlocked & Paid';
+
+  if (ord.status === 'intro') {
+    foot.innerHTML = `
+      <button class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>
+    `;
+  } else if (ord.status === 'awaiting_test') {
+    foot.innerHTML = `
+      <label style="margin-top:0;">Paste Testing Version Code (HTML/JS)</label>
+      <textarea class="code-area" id="codeInput" placeholder="Paste your testing code here..."></textarea>
+      <button class="btn btn-blue" onclick="submitCode('test')">Submit Testing Code</button>
+    `;
+  } else if (ord.status === 'awaiting_dev') {
+    foot.innerHTML = `
+      <label style="margin-top:0;">Paste Final Developer Code (To Unlock $${t.usd}.00)</label>
+      <textarea class="code-area" id="codeInput" placeholder="Paste your developer code here..."></textarea>
+      <button class="btn" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
+    `;
+  } else {
+    foot.innerHTML = `<div style="color:var(--accent);font-weight:700;text-align:center;">Order Completed! $${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked in your account.</div>`;
+  }
+}
+
+function acceptOrder() {
+  const ord = currentUser.orders[activeTaskId];
+  ord.status = 'awaiting_test';
+  ord.deadline = Date.now() + 5 * 60 * 60 * 1000;
+  ord.messages.push({ from: 'me', text: 'Order done! I have accepted this task and started working.' });
+  ord.messages.push({
+    from: 'bot',
+    text: 'Great! I am waiting for your <b>testing version code</b>. According to website law, you must provide the testing code within <b>5 hours</b>, otherwise the order will be canceled automatically.'
+  });
+  saveCurrentUser();
+  renderChat();
+}
+
+function showLoading(text, ms, cb) {
+  const ov = document.getElementById('overlay');
+  const box = document.getElementById('modalBox');
+  box.innerHTML = `<div class="spinner"></div><h3>Checking Code...</h3><p style="color:var(--muted);font-size:13px;margin-top:6px;">${text}</p>`;
+  ov.classList.remove('hidden');
+  setTimeout(() => {
+    ov.classList.add('hidden');
+    cb();
+  }, ms);
+}
+
+function showModal(title, msg, isErr = false) {
+  const ov = document.getElementById('overlay');
+  const box = document.getElementById('modalBox');
+  box.innerHTML = `
+    <h3 style="color:${isErr ? 'var(--danger)' : 'var(--accent)'};margin-bottom:8px;">${title}</h3>
+    <p style="font-size:13.5px;color:#cbd5e1;line-height:1.5;">${msg}</p>
+    <button class="btn" onclick="document.getElementById('overlay').classList.add('hidden')">OK</button>
+  `;
+  ov.classList.remove('hidden');
+}
+
+function submitCode(stage) {
+  const code = document.getElementById('codeInput').value.trim();
+  if (!code) { showModal('Empty Code', 'Please paste your code before submitting.', true); return; }
+  const lower = code.toLowerCase();
+  const waitMs = 7000 + Math.floor(Math.random() * 3000); // 7 to 10 seconds
+
+  const t = allTasks.find(x => x.id === activeTaskId);
+  const ord = currentUser.orders[activeTaskId];
+
+  showLoading('Scanning for errors, security compliance, and AI patterns...', waitMs, () => {
+    if (stage === 'test') {
+      const ok = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
+      if (ok) {
+        currentUser.locked += t.usd;
+        ord.status = 'awaiting_dev';
+        ord.deadline = Date.now() + 60 * 60 * 1000;
+        ord.messages.push({ from: 'me', text: 'Submitted Testing Version Code.' });
+        ord.messages.push({
+          from: 'sys',
+          text: `✅ Testing Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> has been added to your <b>LOCKED BALANCE</b>.<br>Your balance will be unlocked once the client receives and accepts your final <b>developer code</b> within <b>1 hour</b>.`
+        });
+        ord.messages.push({
+          from: 'bot',
+          text: 'Your testing code passed! Now please send the final <b>developer code</b> within <b>1 hour</b> to unlock your payment.'
+        });
+        saveCurrentUser();
+        renderChat();
+        showModal('Testing Code Accepted!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) is now added to your Locked Balance. Submit the developer code within 1 hour to unlock it.`);
+      } else {
+        ord.messages.push({ from: 'sys', text: '❌ Code rejected: AI involvement detected or code contains errors. Please rewrite cleanly and resubmit.' });
+        saveCurrentUser();
+        renderChat();
+        showModal('Code Rejected', 'Code rejected: AI involvement detected or code contains errors. Please fix the issues and try again.', true);
+      }
+    } else {
+      const ok = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
+      if (ok) {
+        currentUser.locked = Math.max(0, currentUser.locked - t.usd);
+        currentUser.unlocked += t.usd;
+        ord.status = 'completed';
+        ord.messages.push({ from: 'me', text: 'Submitted Final Developer Code.' });
+        ord.messages.push({
+          from: 'sys',
+          text: `🎉 Developer Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> is now <b>UNLOCKED</b> and ready to withdraw.`
+        });
+        saveCurrentUser();
+        renderChat();
+        showModal('Payment Unlocked!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked and added to your Available Balance.`);
+      } else {
+        ord.messages.push({ from: 'sys', text: '❌ Code rejected: AI involvement detected or code contains errors. Please fix and resubmit within the deadline.' });
+        saveCurrentUser();
+        renderChat();
+        showModal('Code Rejected', 'Code rejected: AI involvement detected or code contains errors. Please review and try again.', true);
+      }
+    }
+  });
+}
+
+// Withdraw System
+function selectWithdraw(method) {
+  selectedWithdrawMethod = method;
+  ['wOptPaypal', 'wOptMobile', 'wOptBank'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const box = document.getElementById('wFormBox');
+
+  if (method === 'paypal') {
+    document.getElementById('wOptPaypal').classList.add('active');
+    box.classList.add('hidden');
+    showModal('PayPal Not Available', 'PayPal withdrawals are currently not allowed in Pakistan. Please use Easypaisa/JazzCash or Bank Account.', true);
+    return;
+  }
+
+  box.classList.remove('hidden');
+  if (method === 'mobile') {
+    document.getElementById('wOptMobile').classList.add('active');
+    box.innerHTML = `
+      <h3 style="margin-bottom:10px;">Mobile Wallet Withdraw</h3>
+      <label>Select Wallet</label>
+      <select id="wProvider">
+        <option value="Easypaisa">Easypaisa</option>
+        <option value="JazzCash">JazzCash</option>
+      </select>
+      <label>Mobile Number (11 digits starting with 03)</label>
+      <input type="tel" id="wAccNum" placeholder="03XXXXXXXXX">
+      <label>Account Holder Name</label>
+      <input type="text" id="wAccName" placeholder="Full Name">
+      <label>Amount (USD)</label>
+      <input type="number" id="wAmount" placeholder="e.g. 25">
+      <button class="btn" onclick="processWithdraw()">Withdraw Now</button>
+    `;
+  } else {
+    document.getElementById('wOptBank').classList.add('active');
+    box.innerHTML = `
+      <h3 style="margin-bottom:10px;">Bank Account Withdraw</h3>
+      <label>Select Bank</label>
+      <select id="wProvider">
+        <option value="Zindagi JS">Zindagi JS Bank</option>
+        <option value="Meezan Bank">Meezan Bank</option>
+      </select>
+      <label>Bank Account Number / IBAN</label>
+      <input type="text" id="wAccNum" placeholder="Enter account number">
+      <label>Account Holder Name</label>
+      <input type="text" id="wAccName" placeholder="Full Name">
+      <label>Amount (USD)</label>
+      <input type="number" id="wAmount" placeholder="e.g. 25">
+      <button class="btn" onclick="processWithdraw()">Withdraw Now</button>
+    `;
+  }
+}
+
+function processWithdraw() {
+  const accNum = document.getElementById('wAccNum').value.trim();
+  const accName = document.getElementById('wAccName').value.trim();
+  const amt = parseFloat(document.getElementById('wAmount').value);
+
+  if (selectedWithdrawMethod === 'mobile' && !/^03\d{9}$/.test(accNum)) {
+    showModal('Invalid Number', 'Please enter a valid 11-digit mobile number starting with 03.', true);
+    return;
+  }
+  if (!accNum || !accName) {
+    showModal('Missing Details', 'Please enter account number and account holder name.', true);
+    return;
+  }
+  if (isNaN(amt) || amt <= 0) {
+    showModal('Invalid Amount', 'Please enter a valid withdrawal amount.', true);
+    return;
+  }
+
+  if (currentUser.unlocked <= 0 && currentUser.locked <= 0) {
+    showModal('Zero Balance', 'Your balance is currently zero ($0.00). Complete tasks to earn balance.', true);
+    return;
+  }
+  if (currentUser.unlocked <= 0 && currentUser.locked > 0) {
+    showModal('Balance Locked', 'Your balance is locked right now. First unlock it by submitting the accepted developer code.', true);
+    return;
+  }
+  if (amt > currentUser.unlocked) {
+    showModal('Insufficient Unlocked Balance', `You only have $${currentUser.unlocked.toFixed(2)} unlocked balance available.`, true);
+    return;
+  }
+
+  currentUser.unlocked -= amt;
+  saveCurrentUser();
+  const prov = document.getElementById('wProvider').value;
+  showModal('Withdrawal Done!', `Withdrawal of $${amt.toFixed(2)} (Rs ${(amt * PKR_RATE).toLocaleString()}) to ${prov} (${accNum}) is done. Check your account.`);
+}
+
+// Auto-login if session exists
+(function init() {
+  const sess = localStorage.getItem('fl_session');
+  if (sess) {
+    const users = getUsers();
+    if (users[sess]) {
+      currentUser = users[sess];
+      startApp();
+    }
+  }
+})();
+</script>
+</body>
+</html>
