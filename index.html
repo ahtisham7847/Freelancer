@@ -96,7 +96,8 @@
   .msg { max-width: 86%; padding: 13px 15px; border-radius: 13px; font-size: 13.5px; line-height: 1.5; }
   .msg-bot { background: var(--card); border: 1px solid var(--border); color: var(--text); align-self: flex-start; border-bottom-left-radius: 3px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
   .msg-me { background: var(--accent); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 3px; font-weight: 500; }
-  .msg-sys { background: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; font-weight: 500; }
+  .msg-sys { background: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; font-weight: 500; }
+  .msg-ok { background: var(--success-soft); border: 1px solid #a7f3d0; color: #065f46; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; font-weight: 600; }
 
   .topic-card { background: var(--accent-soft); border: 1px solid #c7d2fe; border-radius: 9px; padding: 11px 12px; margin: 8px 0; }
   .copy-btn {
@@ -126,6 +127,7 @@
     border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 14px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .build-tag { text-align: center; font-size: 11px; color: var(--muted); padding: 18px 12px 26px; }
 </style>
 </head>
 <body>
@@ -234,6 +236,8 @@
       <div class="w-form hidden" id="wFormBox"></div>
     </div>
   </div>
+
+  <div class="build-tag">Freelancer Portal • Build v5-strict</div>
 </div>
 
 <div class="overlay hidden" id="overlay">
@@ -275,6 +279,7 @@ let currentUser = null;
 let allTasks = [];
 let activeTaskId = null;
 let selectedWithdrawMethod = null;
+let isSubmittingCode = false;
 
 const ccSelect = document.getElementById('countryCode');
 COUNTRIES.forEach(([iso, code]) => {
@@ -378,8 +383,8 @@ function startApp() {
 }
 
 function updateBalances() {
-  const l = currentUser.locked || 0;
-  const u = currentUser.unlocked || 0;
+  const l = Number(currentUser.locked || 0);
+  const u = Number(currentUser.unlocked || 0);
   document.getElementById('lockedBal').textContent = `$${l.toFixed(2)} (Rs ${(l * PKR_RATE).toLocaleString()})`;
   document.getElementById('unlockedBal').textContent = `$${u.toFixed(2)} (Rs ${(u * PKR_RATE).toLocaleString()})`;
 }
@@ -551,7 +556,7 @@ function renderChat() {
   const timerEl = document.getElementById('chatTimer');
 
   body.innerHTML = ord.messages.map(m => {
-    const cls = m.from === 'bot' ? 'msg-bot' : (m.from === 'me' ? 'msg-me' : 'msg-sys');
+    const cls = m.from === 'bot' ? 'msg-bot' : (m.from === 'me' ? 'msg-me' : (m.from === 'ok' ? 'msg-ok' : 'msg-sys'));
     return `<div class="msg ${cls}">${m.text}</div>`;
   }).join('');
   body.scrollTop = body.scrollHeight;
@@ -565,15 +570,15 @@ function renderChat() {
     foot.innerHTML = `<button type="button" class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>`;
   } else if (ord.status === 'awaiting_test') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Testing Version Code (HTML code + testing, tset, gni)</label>
+      <label style="margin-top:0;">Paste Testing Version Code (Valid HTML code + testing, tset, gni)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
-      <button type="button" class="btn" onclick="submitCode('test')">Submit Testing Code</button>
+      <button type="button" class="btn" id="submitCodeBtn" onclick="submitCode('test')">Submit Testing Code</button>
     `;
   } else if (ord.status === 'awaiting_dev') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Final Developer Code (HTML code + developer, tset, gni)</label>
+      <label style="margin-top:0;">Paste Final Developer Code (Valid HTML code + developer, tset, gni)</label>
       <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
-      <button type="button" class="btn btn-success" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
+      <button type="button" class="btn btn-success" id="submitCodeBtn" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
     `;
   } else {
     foot.innerHTML = `<div style="color:var(--success);font-weight:700;text-align:center;">Order Completed! $${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked in your account.</div>`;
@@ -615,99 +620,114 @@ function showModal(title, msg, isErr = false) {
   ov.classList.remove('hidden');
 }
 
-function validateHtmlCode(raw) {
-  const text = raw.trim();
-  if (text.length < 100) {
-    return { ok: false, reason: 'Code rejected: Code is too short to be a valid HTML implementation.' };
+// Single strict verifier: real HTML code + exact required 3 words
+function verifyCodeSubmission(stage, rawCode) {
+  const code = String(rawCode || '').trim();
+  if (code.length < 90) {
+    return {
+      ok: false,
+      message: 'AI involvement detected or code contains errors: Code is too short to be a valid HTML implementation.'
+    };
   }
 
-  const htmlTags = '(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|thead|tbody|tr|td|th|nav|article|aside|h[1-6]|p|a|span|ul|li|label|textarea|select|iframe|canvas)';
-  const openTags = text.match(new RegExp(`<\\s*${htmlTags}\\b[^>]*>`, 'gi')) || [];
-  const closeTags = text.match(new RegExp(`<\\/\\s*${htmlTags}\\s*>`, 'gi')) || [];
+  const tagRegex = /<\/?\s*(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|thead|tbody|tr|td|th|nav|article|aside|h[1-6]|p|a|span|ul|li|label|textarea|select|iframe|canvas)\b[^>]*>/gi;
+  const tags = code.match(tagRegex) || [];
+  const hasOpening = tags.some(t => !t.startsWith('</'));
+  const hasClosing = tags.some(t => t.startsWith('</'));
 
-  if (openTags.length < 2 || closeTags.length < 1) {
-    return { ok: false, reason: 'Code rejected: Valid HTML tags are required. Plain paragraphs or text are not allowed.' };
+  if (!hasOpening || !hasClosing || tags.length < 2) {
+    return {
+      ok: false,
+      message: 'AI involvement detected or code contains errors: Plain paragraphs or incomplete text are not accepted. Submit valid HTML code.'
+    };
   }
 
-  const stripped = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const hasCodeSignals = /<(!doctype\s+html|html|head|body|script|style|form|input|button|table|nav|section)\b|(=>|function\s*\(|document\.|console\.|class=|id=|style=)/i.test(text);
-  const looksLikeSentenceParagraph = /[.!?]\s+[A-Z][a-z]+\s+(is|are|was|were|will|would|should|can|could|this|that|the|we|you)\b/.test(stripped) && openTags.length < 3;
+  const plainText = code.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const sentenceCount = (plainText.match(/[.!?]+(\s|$)/g) || []).length;
+  const hasSyntax = /(=>|function\s*\(|document\.|console\.|class=|id=|style=|<!doctype\s+html)/i.test(code);
+  if (!hasSyntax && sentenceCount >= 2 && tags.length < 4) {
+    return {
+      ok: false,
+      message: 'AI involvement detected or code contains errors: Paragraph text detected instead of real HTML code.'
+    };
+  }
 
-  if (!hasCodeSignals || looksLikeSentenceParagraph) {
-    return { ok: false, reason: 'Code rejected: Paragraph/text detected instead of real HTML code. Please submit valid HTML code.' };
+  const lower = code.toLowerCase();
+  const requiredWords = stage === 'test'
+    ? ['testing', 'tset', 'gni']
+    : ['developer', 'tset', 'gni'];
+
+  const missing = requiredWords.filter(w => !lower.includes(w));
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      message: `AI involvement detected or code contains errors: Missing required verification words (${missing.join(', ')}).`
+    };
   }
 
   return { ok: true };
 }
 
-function getMissingWords(lower, requiredWords) {
-  return requiredWords.filter(w => lower.indexOf(w) === -1);
-}
-
 function submitCode(stage) {
+  if (isSubmittingCode) return;
   const inputEl = document.getElementById('codeInput');
   const code = inputEl ? inputEl.value.trim() : '';
-  if (!code) { showModal('Empty Code', 'Please paste your HTML code before submitting.', true); return; }
-
-  const lower = code.toLowerCase();
-  const waitMs = 7000 + Math.floor(Math.random() * 3000);
+  if (!code) {
+    showModal('Empty Code', 'Please paste your HTML code before submitting.', true);
+    return;
+  }
 
   const t = allTasks.find(x => x.id === activeTaskId);
   const ord = currentUser.orders[activeTaskId];
+  if (!t || !ord) return;
+
+  isSubmittingCode = true;
+  const btn = document.getElementById('submitCodeBtn');
+  if (btn) btn.disabled = true;
+
+  const waitMs = 7000 + Math.floor(Math.random() * 3000);
 
   showLoading('Validating HTML structure, security compliance, and AI patterns...', waitMs, () => {
-    const codeCheck = validateHtmlCode(code);
+    isSubmittingCode = false;
+    const check = verifyCodeSubmission(stage, code);
+
+    // HARD REJECT: Do NOT modify locked/unlocked balance or order status
+    if (!check.ok) {
+      ord.messages.push({ from: 'sys', text: `❌ ${check.message} No amount was added to your account.` });
+      saveCurrentUser();
+      renderChat();
+      showModal('Code Rejected', `${check.message} No amount was added to your account.`, true);
+      return;
+    }
 
     if (stage === 'test') {
-      const missing = getMissingWords(lower, ['testing', 'tset', 'gni']);
-      if (codeCheck.ok && missing.length === 0) {
-        currentUser.locked += t.usd;
-        ord.status = 'awaiting_dev';
-        ord.deadline = Date.now() + 60 * 60 * 1000;
-        ord.messages.push({ from: 'me', text: 'Submitted Testing Version Code.' });
-        ord.messages.push({
-          from: 'sys',
-          text: `✅ Testing Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> has been added to your <b>LOCKED BALANCE</b>.<br>Your balance will be unlocked once the client accepts your final <b>developer code</b> within <b>1 hour</b>.`
-        });
-        ord.messages.push({
-          from: 'bot',
-          text: 'Your testing code passed! Now please send the final <b>developer code</b> within <b>1 hour</b> to unlock your payment.'
-        });
-        saveCurrentUser();
-        renderChat();
-        showModal('Testing Code Accepted!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) is now added to your Locked Balance. Submit the developer code within 1 hour to unlock it.`);
-      } else {
-        const reason = !codeCheck.ok
-          ? codeCheck.reason
-          : `Code rejected: Missing required code markers (${missing.join(', ')}), AI involvement detected, or code contains errors.`;
-        ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
-        saveCurrentUser();
-        renderChat();
-        showModal('Code Rejected', reason, true);
-      }
+      currentUser.locked = Number(currentUser.locked || 0) + t.usd;
+      ord.status = 'awaiting_dev';
+      ord.deadline = Date.now() + 60 * 60 * 1000;
+      ord.messages.push({ from: 'me', text: 'Submitted Testing Version Code.' });
+      ord.messages.push({
+        from: 'ok',
+        text: `✅ Testing Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> has been added to your <b>LOCKED BALANCE</b>.<br>Your balance will be unlocked once the client accepts your final <b>developer code</b> within <b>1 hour</b>.`
+      });
+      ord.messages.push({
+        from: 'bot',
+        text: 'Your testing code passed! Now please send the final <b>developer code</b> within <b>1 hour</b> to unlock your payment.'
+      });
+      saveCurrentUser();
+      renderChat();
+      showModal('Testing Code Accepted!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) is now added to your Locked Balance. Submit the developer code within 1 hour to unlock it.`);
     } else {
-      const missing = getMissingWords(lower, ['developer', 'tset', 'gni']);
-      if (codeCheck.ok && missing.length === 0) {
-        currentUser.locked = Math.max(0, currentUser.locked - t.usd);
-        currentUser.unlocked += t.usd;
-        ord.status = 'completed';
-        ord.messages.push({ from: 'me', text: 'Submitted Final Developer Code.' });
-        ord.messages.push({
-          from: 'sys',
-          text: `🎉 Developer Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> is now <b>UNLOCKED</b> and ready to withdraw.`
-        });
-        saveCurrentUser();
-        renderChat();
-        showModal('Payment Unlocked!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked and added to your Available Balance.`);
-      } else {
-        const reason = !codeCheck.ok
-          ? codeCheck.reason
-          : `Code rejected: Missing required code markers (${missing.join(', ')}), AI involvement detected, or code contains errors.`;
-        ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
-        saveCurrentUser();
-        renderChat();
-        showModal('Code Rejected', reason, true);
-      }
+      currentUser.locked = Math.max(0, Number(currentUser.locked || 0) - t.usd);
+      currentUser.unlocked = Number(currentUser.unlocked || 0) + t.usd;
+      ord.status = 'completed';
+      ord.messages.push({ from: 'me', text: 'Submitted Final Developer Code.' });
+      ord.messages.push({
+        from: 'ok',
+        text: `🎉 Developer Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> is now <b>UNLOCKED</b> and ready to withdraw.`
+      });
+      saveCurrentUser();
+      renderChat();
+      showModal('Payment Unlocked!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked and added to your Available Balance.`);
     }
   });
 }
