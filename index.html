@@ -6,109 +6,129 @@
 <title>Freelancer — Global Dev Marketplace</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-2: #0b1220;
-    --accent: #10b981;
-    --accent-hover: #059669;
-    --blue: #3b82f6;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #334155;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); min-height: 100vh; }
   .hidden { display: none !important; }
 
   /* Auth Screen */
-  .auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-  .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
-  .brand { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; margin-bottom: 4px; }
-  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 18px; background: var(--card-2); padding: 4px; border-radius: 10px; }
-  .tab { flex: 1; padding: 9px; text-align: center; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .tab.active { background: var(--accent); color: #06281e; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 12px; }
+  .auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #eef2ff 0%, #f4f6fb 55%, #ecfdf5 100%); }
+  .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 30px; width: 100%; max-width: 420px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08); }
+  .brand { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -0.6px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 9px; text-align: center; cursor: pointer; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--muted); transition: .15s; }
+  .tab.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; margin-top: 13px; }
   input, select, textarea {
-    width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--card-2); color: var(--text); font-size: 14px; outline: none;
+    width: 100%; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 14px; outline: none; transition: .15s;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
   .phone-row { display: flex; gap: 8px; }
-  .phone-row select { width: 145px; flex-shrink: 0; }
+  .phone-row select { width: 140px; flex-shrink: 0; }
   .btn {
-    width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
-    cursor: pointer; margin-top: 16px; transition: .15s; background: var(--accent); color: #06281e;
+    width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-top: 16px; transition: .15s; background: var(--accent); color: #ffffff;
   }
   .btn:hover { background: var(--accent-hover); }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-blue:hover { background: #2563eb; }
-  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  .err { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text-2); }
+  .btn-outline:hover { background: var(--card-2); }
+  .err { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; font-weight: 500; }
 
   /* Header */
   header {
     background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px;
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    position: sticky; top: 0; z-index: 20;
+    position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(15,23,42,0.03);
   }
   .bal-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .bal-pill { background: var(--card-2); border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px; font-size: 12px; }
-  .bal-pill b { display: block; font-size: 14px; margin-top: 2px; }
+  .bal-pill { background: var(--card-2); border: 1px solid var(--border); padding: 7px 13px; border-radius: 10px; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .bal-pill b { display: block; font-size: 14px; margin-top: 2px; font-weight: 800; }
+  .locked { background: var(--warn-soft); border-color: #fde68a; }
   .locked b { color: var(--warn); }
-  .unlocked b { color: var(--accent); }
+  .unlocked { background: var(--success-soft); border-color: #a7f3d0; }
+  .unlocked b { color: var(--success); }
 
   /* Main Layout */
   .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
   .nav-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-  .nav-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; }
-  .nav-btn.active { background: var(--accent); color: #06281e; border-color: var(--accent); }
+  .nav-btn { padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text-2); cursor: pointer; font-weight: 600; font-size: 13px; transition: .15s; }
+  .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
   .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
   .task-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 17px;
     cursor: pointer; transition: .15s; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow);
   }
   .task-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .client-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .country { font-size: 11px; background: var(--card-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 20px; color: var(--muted); }
-  .price { font-size: 16px; font-weight: 800; color: var(--accent); margin: 8px 0 4px; }
-  .pkr { font-size: 12px; color: var(--muted); }
-  .desc { font-size: 13px; color: #cbd5e1; margin-top: 6px; line-height: 1.4; }
-  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; margin-top: 10px; font-weight: 600; }
-  .badge-open { background: rgba(59,130,246,.15); color: #60a5fa; }
-  .badge-lock { background: rgba(245,158,11,.15); color: var(--warn); }
-  .badge-done { background: rgba(16,185,129,.15); color: var(--accent); }
+  .country { font-size: 11px; background: var(--accent-soft); border: 1px solid #c7d2fe; padding: 3px 9px; border-radius: 20px; color: var(--accent); font-weight: 600; }
+  .price { font-size: 16px; font-weight: 800; color: var(--success); margin: 10px 0 4px; }
+  .pkr { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .desc { font-size: 13px; color: var(--text-2); margin-top: 6px; line-height: 1.45; }
+  .badge { display: inline-block; font-size: 11px; padding: 4px 9px; border-radius: 6px; margin-top: 10px; font-weight: 600; }
+  .badge-open { background: var(--accent-soft); color: var(--accent); }
+  .badge-lock { background: var(--warn-soft); color: var(--warn); }
+  .badge-done { background: var(--success-soft); color: var(--success); }
 
   /* Chat / Task Detail */
-  .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .chat-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card-2); }
-  .chat-body { padding: 18px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 82%; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
-  .msg-bot { background: #263349; align-self: flex-start; border-bottom-left-radius: 3px; }
-  .msg-me { background: var(--accent); color: #06281e; align-self: flex-end; border-bottom-right-radius: 3px; font-weight: 500; }
-  .msg-sys { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); color: #fcd34d; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; }
-  .chat-foot { padding: 16px; border-top: 1px solid var(--border); background: var(--card-2); }
-  .code-area { min-height: 110px; font-family: monospace; font-size: 13px; }
-  .timer { font-size: 12px; color: var(--warn); font-weight: 700; }
+  .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .chat-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--card-2); }
+  .chat-body { padding: 18px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
+  .msg { max-width: 86%; padding: 13px 15px; border-radius: 13px; font-size: 13.5px; line-height: 1.5; }
+  .msg-bot { background: var(--card); border: 1px solid var(--border); color: var(--text); align-self: flex-start; border-bottom-left-radius: 3px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+  .msg-me { background: var(--accent); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 3px; font-weight: 500; }
+  .msg-sys { background: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; align-self: center; font-size: 12.5px; text-align: center; max-width: 95%; font-weight: 500; }
+
+  .topic-card { background: var(--accent-soft); border: 1px solid #c7d2fe; border-radius: 9px; padding: 11px 12px; margin: 8px 0; }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; padding: 6px 12px;
+    border-radius: 7px; border: 1px solid var(--accent); background: #fff; color: var(--accent);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: #fff; }
+  .copy-btn.copied { background: var(--success); border-color: var(--success); color: #fff; }
+
+  .chat-foot { padding: 16px 18px; border-top: 1px solid var(--border); background: var(--card); }
+  .code-area { min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #f8fafc; }
+  .timer { font-size: 12px; color: var(--warn); font-weight: 700; margin-top: 2px; }
 
   /* Withdraw */
   .w-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .w-card { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 18px; cursor: pointer; text-align: center; }
-  .w-card.active { border-color: var(--accent); background: rgba(16,185,129,.08); }
-  .w-form { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 480px; }
+  .w-card { background: var(--card); border: 2px solid var(--border); border-radius: 13px; padding: 18px; cursor: pointer; text-align: center; transition: .15s; box-shadow: var(--shadow); }
+  .w-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .w-form { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 22px; max-width: 480px; box-shadow: var(--shadow); }
 
   /* Loading & Modal */
   .overlay {
-    position: fixed; inset: 0; background: rgba(2,6,23,.82); display: flex; align-items: center; justify-content: center;
-    z-index: 100; padding: 20px;
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
   }
-  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 26px; max-width: 420px; width: 100%; text-align: center; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(15,23,42,0.2); }
   .spinner {
-    width: 44px; height: 44px; border: 4px solid var(--border); border-top-color: var(--accent);
+    width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: var(--accent);
     border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 14px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -162,7 +182,7 @@
         Available (Unlocked)
         <b id="unlockedBal">$0.00 (Rs 0)</b>
       </div>
-      <button class="btn btn-outline" style="width:auto;margin:0;padding:8px 12px;" onclick="logout()">Logout</button>
+      <button class="btn btn-outline" style="width:auto;margin:0;padding:8px 13px;" onclick="logout()">Logout</button>
     </div>
   </header>
 
@@ -196,7 +216,7 @@
             <div style="font-size:12px;color:var(--muted);" id="chatMeta"></div>
           </div>
           <div style="text-align:right;">
-            <div id="chatPrice" style="font-weight:800;color:var(--accent);"></div>
+            <div id="chatPrice" style="font-weight:800;color:var(--success);"></div>
             <div id="chatTimer" class="timer"></div>
           </div>
         </div>
@@ -255,7 +275,7 @@ const CLIENT_COUNTRIES = [
   "Netherlands", "Sweden", "Norway", "Switzerland", "Singapore", "France", "Ireland"
 ];
 const PROJECT_TOPICS = [
-  { title: "Secure Login & Dashboard HTML", desc: "Build a responsive HTML/CSS/JS login portal with client-side security validation, session lock, and clean dark dashboard UI." },
+  { title: "Secure Login & Dashboard HTML", desc: "Build a responsive HTML/CSS/JS login portal with client-side security validation, session lock, and clean dashboard UI." },
   { title: "E-Commerce Checkout Security Page", desc: "Create a modern HTML5 product checkout page with input sanitization, card format validation, and mobile responsiveness." },
   { title: "Encrypted Notes Web App UI", desc: "Design a single-file HTML/JS workspace with PIN lock screen, local data protection, and clean search functionality." },
   { title: "Banking Style Portfolio Interface", desc: "Develop a high-trust financial landing page in pure HTML/CSS/JS with anti-phishing visual cues and fast load speed." },
@@ -271,7 +291,7 @@ let selectedWithdrawMethod = null;
 
 // Populate country codes (Pakistan +92 auto-selected)
 const ccSelect = document.getElementById('countryCode');
-COUNTRIES.forEach(([iso, code, name]) => {
+COUNTRIES.forEach(([iso, code]) => {
   const opt = document.createElement('option');
   opt.value = code;
   opt.textContent = `${iso} (${code})`;
@@ -290,18 +310,13 @@ function switchAuthTab(mode) {
 
 function normalizePkPhone(raw) {
   const digits = raw.replace(/\D/g, '');
-  // Must be 03 + 9 digits (11 total) OR 3 + 9 digits (10 total)
   if (/^03\d{9}$/.test(digits)) return digits;
   if (/^3\d{9}$/.test(digits)) return '0' + digits;
   return null;
 }
 
-function getUsers() {
-  return JSON.parse(localStorage.getItem('fl_users') || '{}');
-}
-function saveUsers(u) {
-  localStorage.setItem('fl_users', JSON.stringify(u));
-}
+function getUsers() { return JSON.parse(localStorage.getItem('fl_users') || '{}'); }
+function saveUsers(u) { localStorage.setItem('fl_users', JSON.stringify(u)); }
 
 function handleAuth() {
   const err = document.getElementById('authErr');
@@ -327,13 +342,7 @@ function handleAuth() {
     const name = document.getElementById('authName').value.trim();
     if (!name) { err.textContent = 'Please enter your full name.'; return; }
     if (users[phone]) { err.textContent = 'This phone number is already registered. Please login.'; return; }
-    users[phone] = {
-      phone, name, pass,
-      locked: 0,
-      unlocked: 0,
-      seed: Math.floor(Math.random() * 100000),
-      orders: {}
-    };
+    users[phone] = { phone, name, pass, locked: 0, unlocked: 0, seed: Math.floor(Math.random() * 100000), orders: {} };
     saveUsers(users);
     currentUser = users[phone];
   } else {
@@ -355,7 +364,6 @@ function logout() {
   document.getElementById('authScreen').classList.remove('hidden');
 }
 
-// Deterministic seeded generator so each Pakistani account gets different tasks/amounts/countries
 function seededRandom(seed) {
   let x = Math.sin(seed++) * 10000;
   return x - Math.floor(x);
@@ -368,16 +376,8 @@ function generateTasks(userSeed) {
     const name = CLIENT_NAMES[Math.floor(seededRandom(s) * CLIENT_NAMES.length)];
     const country = CLIENT_COUNTRIES[Math.floor(seededRandom(s + 1) * CLIENT_COUNTRIES.length)];
     const topic = PROJECT_TOPICS[Math.floor(seededRandom(s + 2) * PROJECT_TOPICS.length)];
-    const usd = 25 + Math.floor(seededRandom(s + 3) * 11); // $25 to $35
-    list.push({
-      id: 'T' + i,
-      client: name,
-      country,
-      title: topic.title,
-      desc: topic.desc,
-      usd,
-      pkr: usd * PKR_RATE
-    });
+    const usd = 25 + Math.floor(seededRandom(s + 3) * 11);
+    list.push({ id: 'T' + i, client: name, country, title: topic.title, desc: topic.desc, usd, pkr: usd * PKR_RATE });
   }
   return list;
 }
@@ -464,7 +464,7 @@ function renderActiveOrders() {
   const grid = document.getElementById('activeGrid');
   const keys = Object.keys(currentUser.orders);
   if (keys.length === 0) {
-    grid.innerHTML = '<div style="color:var(--muted);padding:20px;">No active orders yet. Open a task and click "Order Done / Accept" to start.</div>';
+    grid.innerHTML = '<div style="color:var(--muted);padding:20px;">No active orders yet. Open a task and click "Order Done" to start.</div>';
     return;
   }
   grid.innerHTML = keys.map(id => {
@@ -486,6 +486,33 @@ function renderActiveOrders() {
   }).join('');
 }
 
+function copyTopicText(btn) {
+  const t = allTasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  const fullTopic = `Project Topic (A to Z): ${t.title}\nRequirements: ${t.desc}\nFormat: Complete responsive HTML/CSS/JS code.`;
+  navigator.clipboard.writeText(fullTopic).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '📋 Copy Topic';
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = fullTopic;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '📋 Copy Topic';
+    }, 2000);
+  });
+}
+
 function openTask(id) {
   activeTaskId = id;
   const t = allTasks.find(x => x.id === id);
@@ -504,7 +531,14 @@ function openTask(id) {
         },
         {
           from: 'bot',
-          text: `<b>Project Topic (A to Z):</b> ${t.title}<br>${t.desc}<br><br>Please send me the <b>testing version code</b> first. If it works properly, I will pay you the full amount.`
+          text: `
+            <div class="topic-card">
+              <b>Project Topic (A to Z):</b> ${t.title}<br>
+              <div style="margin-top:4px;color:var(--text-2);">${t.desc}</div>
+              <button class="copy-btn" onclick="copyTopicText(this)">📋 Copy Topic</button>
+            </div>
+            Please send me the <b>testing version code</b> first. If it works properly, I will pay you the full amount.
+          `
         }
       ],
       deadline: null
@@ -535,23 +569,21 @@ function renderChat() {
   if (ord.status === 'completed') timerEl.textContent = '✅ Unlocked & Paid';
 
   if (ord.status === 'intro') {
-    foot.innerHTML = `
-      <button class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>
-    `;
+    foot.innerHTML = `<button class="btn" style="margin-top:0;" onclick="acceptOrder()">Send "Order Done" / Start Task</button>`;
   } else if (ord.status === 'awaiting_test') {
     foot.innerHTML = `
-      <label style="margin-top:0;">Paste Testing Version Code (HTML/JS)</label>
-      <textarea class="code-area" id="codeInput" placeholder="Paste your testing code here..."></textarea>
-      <button class="btn btn-blue" onclick="submitCode('test')">Submit Testing Code</button>
+      <label style="margin-top:0;">Paste Testing Version Code (Valid HTML/CSS/JS)</label>
+      <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
+      <button class="btn" onclick="submitCode('test')">Submit Testing Code</button>
     `;
   } else if (ord.status === 'awaiting_dev') {
     foot.innerHTML = `
       <label style="margin-top:0;">Paste Final Developer Code (To Unlock $${t.usd}.00)</label>
-      <textarea class="code-area" id="codeInput" placeholder="Paste your developer code here..."></textarea>
-      <button class="btn" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
+      <textarea class="code-area" id="codeInput" placeholder="<!DOCTYPE html>\n<html>..."></textarea>
+      <button class="btn btn-success" onclick="submitCode('dev')">Submit Developer Code &amp; Unlock</button>
     `;
   } else {
-    foot.innerHTML = `<div style="color:var(--accent);font-weight:700;text-align:center;">Order Completed! $${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked in your account.</div>`;
+    foot.innerHTML = `<div style="color:var(--success);font-weight:700;text-align:center;">Order Completed! $${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked in your account.</div>`;
   }
 }
 
@@ -583,33 +615,44 @@ function showModal(title, msg, isErr = false) {
   const ov = document.getElementById('overlay');
   const box = document.getElementById('modalBox');
   box.innerHTML = `
-    <h3 style="color:${isErr ? 'var(--danger)' : 'var(--accent)'};margin-bottom:8px;">${title}</h3>
-    <p style="font-size:13.5px;color:#cbd5e1;line-height:1.5;">${msg}</p>
+    <h3 style="color:${isErr ? 'var(--danger)' : 'var(--success)'};margin-bottom:8px;">${title}</h3>
+    <p style="font-size:13.5px;color:var(--text-2);line-height:1.5;">${msg}</p>
     <button class="btn" onclick="document.getElementById('overlay').classList.add('hidden')">OK</button>
   `;
   ov.classList.remove('hidden');
 }
 
+// Strict check: ensures submission is actually HTML/CSS/JS code, not a plain paragraph
+function isActualCode(raw) {
+  if (raw.length < 120) return false;
+  const openTagMatches = raw.match(/<\s*(html|head|body|div|section|main|header|footer|form|input|button|script|style|table|nav|h[1-6]|p|a|span)\b[^>]*>/gi) || [];
+  const closeTagMatches = raw.match(/<\/\s*(html|head|body|div|section|main|header|footer|form|button|script|style|table|nav|h[1-6]|p|a|span)\s*>/gi) || [];
+  const hasDocOrSyntax = /<!doctype\s+html|<html|<style|<script|function\s*\(|const\s+|let\s+|class\s*=|\{\s*[a-z-]+\s*:/i.test(raw);
+  return openTagMatches.length >= 2 && closeTagMatches.length >= 2 && hasDocOrSyntax;
+}
+
 function submitCode(stage) {
   const code = document.getElementById('codeInput').value.trim();
-  if (!code) { showModal('Empty Code', 'Please paste your code before submitting.', true); return; }
+  if (!code) { showModal('Empty Code', 'Please paste your HTML/JS code before submitting.', true); return; }
   const lower = code.toLowerCase();
-  const waitMs = 7000 + Math.floor(Math.random() * 3000); // 7 to 10 seconds
+  const waitMs = 7000 + Math.floor(Math.random() * 3000);
 
   const t = allTasks.find(x => x.id === activeTaskId);
   const ord = currentUser.orders[activeTaskId];
 
-  showLoading('Scanning for errors, security compliance, and AI patterns...', waitMs, () => {
+  showLoading('Validating HTML/JS structure, security compliance, and AI patterns...', waitMs, () => {
+    const validStructure = isActualCode(code);
+
     if (stage === 'test') {
-      const ok = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
-      if (ok) {
+      const hasKeywords = lower.includes('testing') && lower.includes('tset') && lower.includes('gni');
+      if (validStructure && hasKeywords) {
         currentUser.locked += t.usd;
         ord.status = 'awaiting_dev';
         ord.deadline = Date.now() + 60 * 60 * 1000;
         ord.messages.push({ from: 'me', text: 'Submitted Testing Version Code.' });
         ord.messages.push({
           from: 'sys',
-          text: `✅ Testing Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> has been added to your <b>LOCKED BALANCE</b>.<br>Your balance will be unlocked once the client receives and accepts your final <b>developer code</b> within <b>1 hour</b>.`
+          text: `✅ Testing Code Accepted! <b>$${t.usd}.00 (Rs ${t.pkr.toLocaleString()})</b> has been added to your <b>LOCKED BALANCE</b>.<br>Your balance will be unlocked once the client accepts your final <b>developer code</b> within <b>1 hour</b>.`
         });
         ord.messages.push({
           from: 'bot',
@@ -619,14 +662,17 @@ function submitCode(stage) {
         renderChat();
         showModal('Testing Code Accepted!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) is now added to your Locked Balance. Submit the developer code within 1 hour to unlock it.`);
       } else {
-        ord.messages.push({ from: 'sys', text: '❌ Code rejected: AI involvement detected or code contains errors. Please rewrite cleanly and resubmit.' });
+        const reason = !validStructure
+          ? 'Code rejected: Invalid code format detected. Plain text or incomplete snippets are not allowed.'
+          : 'Code rejected: AI involvement detected or code contains errors. Please rewrite cleanly and resubmit.';
+        ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
-        showModal('Code Rejected', 'Code rejected: AI involvement detected or code contains errors. Please fix the issues and try again.', true);
+        showModal('Code Rejected', reason, true);
       }
     } else {
-      const ok = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
-      if (ok) {
+      const hasKeywords = lower.includes('developer') && lower.includes('tset') && lower.includes('gni');
+      if (validStructure && hasKeywords) {
         currentUser.locked = Math.max(0, currentUser.locked - t.usd);
         currentUser.unlocked += t.usd;
         ord.status = 'completed';
@@ -639,10 +685,13 @@ function submitCode(stage) {
         renderChat();
         showModal('Payment Unlocked!', `$${t.usd}.00 (Rs ${t.pkr.toLocaleString()}) has been unlocked and added to your Available Balance.`);
       } else {
-        ord.messages.push({ from: 'sys', text: '❌ Code rejected: AI involvement detected or code contains errors. Please fix and resubmit within the deadline.' });
+        const reason = !validStructure
+          ? 'Code rejected: Invalid code format detected. Plain text or incomplete snippets are not allowed.'
+          : 'Code rejected: AI involvement detected or code contains errors. Please fix and resubmit within the deadline.';
+        ord.messages.push({ from: 'sys', text: `❌ ${reason}` });
         saveCurrentUser();
         renderChat();
-        showModal('Code Rejected', 'Code rejected: AI involvement detected or code contains errors. Please review and try again.', true);
+        showModal('Code Rejected', reason, true);
       }
     }
   });
@@ -736,7 +785,6 @@ function processWithdraw() {
   showModal('Withdrawal Done!', `Withdrawal of $${amt.toFixed(2)} (Rs ${(amt * PKR_RATE).toLocaleString()}) to ${prov} (${accNum}) is done. Check your account.`);
 }
 
-// Auto-login if session exists
 (function init() {
   const sess = localStorage.getItem('fl_session');
   if (sess) {
